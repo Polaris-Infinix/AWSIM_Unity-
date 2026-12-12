@@ -1,0 +1,23 @@
+diff --git a/Assets/RGLUnityPlugin/Scripts/SceneManager.cs b/Assets/RGLUnityPlugin/Scripts/SceneManager.cs
+index c535006..87c84a2 100644
+--- a/Assets/RGLUnityPlugin/Scripts/SceneManager.cs
++++ b/Assets/RGLUnityPlugin/Scripts/SceneManager.cs
+@@ -190,11 +190,18 @@ namespace RGLUnityPlugin
+             Profiler.EndSample();
+         }
+ 
++        /// <summary>Scene time last set in RGL (the stamp of the most recent LiDAR output). Read by OccupancyGridGT
++        /// so the ground-truth grid carries exactly the point cloud's timestamp.</summary>
++        public static int LastSceneTimeSec { get; private set; }
++        public static uint LastSceneTimeNanosec { get; private set; }
++
+         private void SynchronizeSceneTime()
+         {
+             int seconds;
+             uint nanoseconds;
+             AWSIM.SimulatorROS2Node.TimeSource.GetTime(out seconds, out nanoseconds);
++            LastSceneTimeSec = seconds;
++            LastSceneTimeNanosec = nanoseconds;
+             UInt64 timeNs = (UInt64)(seconds * 1e9) + nanoseconds;
+             RGLNativeAPI.CheckErr(RGLNativeAPI.rgl_scene_set_time(IntPtr.Zero, timeNs));
+         }
